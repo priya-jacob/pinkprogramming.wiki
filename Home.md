@@ -2,15 +2,17 @@
 ## Below are queries on a sample IMDB Movie dataset that you will load and query to/from Neo4j.
 
 ### //inspecting your data source csv
-### //how many rows in all?
+//how many rows in all?
 
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`RETURN COUNT(row)`
+LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+RETURN COUNT(row)
 
 //what does a row contain?
 
 `LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+
 `RETURN row`
+
 `LIMIT 1`
 
 
