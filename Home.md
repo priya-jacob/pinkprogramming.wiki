@@ -10,12 +10,14 @@ Below are queries on a sample IMDB Movie dataset that you will load and query to
 //what does a row contain?
 
 `LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`RETURN row LIMIT 1`
+`RETURN row 
+LIMIT 1`
 
 //any missing values?
 
 `LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`WITH row WHERE row.gross = "null"`
+`WITH row 
+WHERE row.gross = "null"`
 `RETURN COUNT(row)`
 
 //lock & load - create constraints!
