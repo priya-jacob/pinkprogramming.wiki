@@ -3,17 +3,17 @@ Below are queries on a sample IMDB Movie dataset that you will load and query to
 
 //inspecting your data source csv
 //how many rows in all?
-LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
-RETURN COUNT(row)
+`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+`RETURN COUNT(row)`
 
 //what does a row contain?
-LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
-RETURN row LIMIT 1
+`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+`RETURN row LIMIT 1`
 
 //any missing values?
-LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
-WITH row WHERE row.gross = "null"
-RETURN COUNT(row)
+`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+`WITH row WHERE row.gross = "null"`
+`RETURN COUNT(row)`
 
 //lock & load - create constraints!
 CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;
