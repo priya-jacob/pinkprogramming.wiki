@@ -3,6 +3,7 @@ Below are queries on a sample IMDB Movie dataset that you will load and query to
 
 //inspecting your data source csv
 //how many rows in all?
+
 `LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
 `RETURN COUNT(row)`
 
