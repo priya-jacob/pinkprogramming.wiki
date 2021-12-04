@@ -4,17 +4,14 @@
 ### //inspecting your data source csv
 //how many rows in all?
 
-LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-RETURN COUNT(row)
+> LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+> RETURN COUNT(row)
 
 //what does a row contain?
 
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-
-`RETURN row`
-
-`LIMIT 1`
-
+> LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+> RETURN row
+> LIMIT 1
 
 //any missing values?
 
