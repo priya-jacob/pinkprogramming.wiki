@@ -3,194 +3,217 @@
 
 ### Inspecting your data source csv
 //how many rows in all?
-
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`RETURN COUNT(row)`
+```
+LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+RETURN COUNT(row)
+```
 
 //what does a row contain?
-
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`RETURN row`
-`LIMIT 1`
+```
+LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+RETURN row
+LIMIT 1
+```
 
 //any missing values?
-
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`WITH row `
-`WHERE row.gross = "null"`
-`RETURN COUNT(row)`
+```
+LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+WITH row 
+WHERE row.gross = "null"
+RETURN COUNT(row)
+```
 
 ### Load data
 //lock & load - create constraints!
-
-`CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;`
-
-`CREATE CONSTRAINT c_movie_genre ON (g:Genre) ASSERT g.genre IS UNIQUE;`
-
-`CREATE CONSTRAINT c_person_name ON (p:Person) ASSERT p.name IS UNIQUE;`
+```
+CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;
+CREATE CONSTRAINT c_movie_genre ON (g:Genre) ASSERT g.genre IS UNIQUE;
+CREATE CONSTRAINT c_person_name ON (p:Person) ASSERT p.name IS UNIQUE;
+```
 
 //lock & load - create nodes & relationships
-
-`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`WITH row`
-`MERGE (n:Movie {title: row.title})`
-`SET `
-`n.year = row.year,`
-`n.summary = row.summary,`
-`n.runtime = toInteger(row.runtime),`
-`n.certificate = row.certificate,`
-`n.rating = toFloat(row.rating),`
-`n.votes = toInteger(row.votes),`
-`n.gross = toFloat(row.gross)`
-`FOREACH (x IN split(row.genre, ',') | MERGE (g:Genre {genre: trim(x)}) MERGE (n)-[:GENRE]->(g))`
-`FOREACH (x IN split(row.actors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:ACTOR]->(n))`
-`FOREACH (x IN split(row.directors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:DIRECTOR]->(n))`
+```
+LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
+WITH row
+MERGE (n:Movie {title: row.title})
+SET 
+n.year = row.year,
+n.summary = row.summary,
+n.runtime = toInteger(row.runtime),
+n.certificate = row.certificate,
+n.rating = toFloat(row.rating),
+n.votes = toInteger(row.votes),
+n.gross = toFloat(row.gross)
+FOREACH (x IN split(row.genre, ',') | MERGE (g:Genre {genre: trim(x)}) MERGE (n)-[:GENRE]->(g))
+FOREACH (x IN split(row.actors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:ACTOR]->(n))
+FOREACH (x IN split(row.directors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:DIRECTOR]->(n))
+```
 
 ### Profile your graph
 //check graph metadata
-
-`CALL db.schema.visualization()`
-
-`CALL apoc.meta.graph()`
+```
+CALL db.schema.visualization()
+CALL apoc.meta.graph()
+```
 
 //check schema
-
-`CALL db.constraints()`
-
-`CALL db.indexes()`
+```
+CALL db.constraints()
+CALL db.indexes()
+```
 
 //check stats
-
-`CALL apoc.meta.stats()`
+```
+CALL apoc.meta.stats()
+```
 
 ### Query your graph
 //fetch all Person nodes
-
-`MATCH (n:Person)`
-`RETURN n`
+```
+MATCH (n:Person)
+RETURN n
+```
 
 //fetch all Movie nodes
-
-`MATCH (n:Movie)`
-`RETURN n`
+```
+MATCH (n:Movie)
+RETURN n
+```
 
 //look for Tom Hanks
-
-`MATCH (n:Person {name:'Tom Hanks'})`
-`RETURN n`
+```
+MATCH (n:Person {name:'Tom Hanks'})
+RETURN n
+```
 
 //look for Tom Hanks - any difference between the two queries here?
-
-`MATCH (n:Person)`
-`WHERE n.name = 'Tom Hanks'`
-`RETURN n`
+```
+MATCH (n:Person)
+WHERE n.name = 'Tom Hanks'
+RETURN n
+```
 
 //try string conditional filtering
-
-`MATCH (n:Movie)`
-`WHERE n.title CONTAINS 'Knight'`
-`RETURN n`
+```
+MATCH (n:Movie)
+WHERE n.title CONTAINS 'Knight'
+RETURN n
+```
 
 //how many called Tom?
-
-`MATCH (n:Person)`
-`WHERE n.name STARTS WITH 'Tom'`
-`RETURN n`
+```
+MATCH (n:Person)
+WHERE n.name STARTS WITH 'Tom'
+RETURN n
+```
 
 //did Tom act with Tom? notice something strange?
-
-`MATCH (p1:Person)-[a1:ACTOR]->(m:Movie)<-[a2:ACTOR]-(p2:Person)`
-`WHERE p1.name STARTS WITH 'Tom'`
-`AND p2.name STARTS WITH 'Tom' `
-`RETURN p1.name, p2.name, m.title;`
+```
+MATCH (p1:Person)-[a1:ACTOR]->(m:Movie)<-[a2:ACTOR]-(p2:Person)
+WHERE p1.name STARTS WITH 'Tom'
+AND p2.name STARTS WITH 'Tom'
+RETURN p1.name, p2.name, m.title;
+```
 
 //break the symmetry!
-
-`MATCH (p1:Person)-[a1:ACTOR]->(m:Movie)<-[a2:ACTOR]-(p2:Person)`
-`WHERE p1.name STARTS WITH 'Tom'`
-`AND p2.name STARTS WITH 'Tom' `
-`AND ID(p1) < ID(p2)`
-`RETURN p1.name, p2.name, m.title;`
+```
+MATCH (p1:Person)-[a1:ACTOR]->(m:Movie)<-[a2:ACTOR]-(p2:Person)
+WHERE p1.name STARTS WITH 'Tom'
+AND p2.name STARTS WITH 'Tom'
+AND ID(p1) < ID(p2)
+RETURN p1.name, p2.name, m.title;
+```
 
 //fetch all actors and their movies
-
-`MATCH p=(:Person)-[:ACTOR]->(:Movie)`
-`RETURN p`
+```
+MATCH p=(:Person)-[:ACTOR]->(:Movie)
+RETURN p
+```
 
 //fetch all actors &/OR directors and their movies
-
-`MATCH p=(:Person)-[:ACTOR|DIRECTOR]->(:Movie)`
-`RETURN p`
+```
+MATCH p=(:Person)-[:ACTOR|DIRECTOR]->(:Movie)
+RETURN p
+```
 
 //fetch those acted-in & directed a movie
-
-`MATCH p=(n:Person)-[:ACTOR]->(m:Movie)<-[:DIRECTOR]-(n)`
-`RETURN p`
+```
+MATCH p=(n:Person)-[:ACTOR]->(m:Movie)<-[:DIRECTOR]-(n)
+RETURN p
+```
 
 //fetch those acted-in & directed a movie with their information
-
-`MATCH (n:Person)-[:ACTOR]->(m:Movie)<-[:DIRECTOR]-(n)`
-`RETURN n.name AS person, COUNT(m) AS cnt, COLLECT(m.title) AS movies`
-`ORDER BY cnt DESC`
+```
+MATCH (n:Person)-[:ACTOR]->(m:Movie)<-[:DIRECTOR]-(n)
+RETURN n.name AS person, COUNT(m) AS cnt, COLLECT(m.title) AS movies
+ORDER BY cnt DESC
+```
 
 //movies with the most directors
-
-`MATCH (n:Movie)`
-`WITH n, size(()-[:DIRECTOR]->(n)) AS cnt`
-`WHERE cnt > 1`
-`RETURN n.title AS movie, [(p)-[:DIRECTOR]->(n)|p.name] AS directors`
-`ORDER BY cnt DESC`
+```
+MATCH (n:Movie)
+WITH n, size(()-[:DIRECTOR]->(n)) AS cnt
+WHERE cnt > 1
+RETURN n.title AS movie, [(p)-[:DIRECTOR]->(n)|p.name] AS directors
+ORDER BY cnt DESC
+```
 
 //top actors by #movies
-
-`MATCH (a:Person)-[:ACTOR]->(m:Movie)`
-`WITH a, COLLECT(m.title) AS movies`
-`WHERE size(movies) > 1`
-`RETURN a.name AS actor, movies, size(movies) AS cnt`
-`ORDER BY cnt DESC`
+```
+MATCH (a:Person)-[:ACTOR]->(m:Movie)
+WITH a, COLLECT(m.title) AS movies
+WHERE size(movies) > 1
+RETURN a.name AS actor, movies, size(movies) AS cnt
+ORDER BY cnt DESC
+```
 
 //who’ve worked together the most?
-
-`MATCH (actor:Person)-[:ACTOR]->(m)<-[:ACTOR]-(coactor:Person)`
-`WHERE ID(actor) < ID(coactor)`
-`WITH actor, coactor, COUNT(m) AS cnt, COLLECT(m.title) AS movies`
-`WHERE cnt > 1`
-`RETURN actor.name, coactor.name, movies, cnt`
-`ORDER BY cnt DESC  `
-`LIMIT 5`
+```
+MATCH (actor:Person)-[:ACTOR]->(m)<-[:ACTOR]-(coactor:Person)
+WHERE ID(actor) < ID(coactor)
+WITH actor, coactor, COUNT(m) AS cnt, COLLECT(m.title) AS movies
+WHERE cnt > 1
+RETURN actor.name, coactor.name, movies, cnt
+ORDER BY cnt DESC  
+LIMIT 5
+```
 
 //who must Tom act with? (a recommendation!)
-
-`MATCH (tom:Person {name: "Tom Hanks"})-[:ACTOR]->(m:Movie)<-[:ACTOR]-(coActors:Person)-[:ACTOR]->(m2:Movie)<-[:ACTOR]-(cocoActors:Person)`
-`WHERE NOT (tom)-[:ACTOR]->()<-[:ACTOR]-(cocoActors)`
-`AND tom <> cocoActors`
-`RETURN cocoActors.name AS recommended, collect(DISTINCT coActors.name) AS coactors, COUNT(DISTINCT coActors.name) AS strength `
-`ORDER BY strength DESC;`
+```
+MATCH (tom:Person {name: "Tom Hanks"})-[:ACTOR]->(m:Movie)<-[:ACTOR]-(coActors:Person)-[:ACTOR]->(m2:Movie)<-[:ACTOR]-(cocoActors:Person)
+WHERE NOT (tom)-[:ACTOR]->()<-[:ACTOR]-(cocoActors)
+AND tom <> cocoActors
+RETURN cocoActors.name AS recommended, collect(DISTINCT coActors.name) AS coactors, COUNT(DISTINCT coActors.name) AS strength 
+ORDER BY strength DESC;
+```
 
 //how to get to Keanu Reeves from Tom Hanks?
-
-`MATCH path=shortestPath((a1:Person {name:'Tom Hanks'})-[:ACTOR|DIRECTOR*]-(a2:Person {name:'Keanu Reeves'}))`
-`RETURN path`
+```
+MATCH path=shortestPath((a1:Person {name:'Tom Hanks'})-[:ACTOR|DIRECTOR*]-(a2:Person {name:'Keanu Reeves'}))
+RETURN path
+```
 
 //Tom Hanks’ connections
-
-`MATCH (tom:Person {name:"Tom Hanks"})`
-`MATCH (oth:Person)`
-`WHERE tom <> oth `
-`WITH tom, oth, shortestPath((tom)-[:ACTOR|DIRECTOR*..]-(oth)) AS path`
-`WHERE length(path) > 0`
-`WITH tom, oth, length(path) AS hops`
-`ORDER BY hops ASC`
-`RETURN hops/2 AS level, COLLECT(oth.name) AS connections`
+```
+MATCH (tom:Person {name:"Tom Hanks"})
+MATCH (oth:Person)
+WHERE tom <> oth 
+WITH tom, oth, shortestPath((tom)-[:ACTOR|DIRECTOR*..]-(oth)) AS path
+WHERE length(path) > 0
+WITH tom, oth, length(path) AS hops
+ORDER BY hops ASC
+RETURN hops/2 AS level, COLLECT(oth.name) AS connections
+```
 
 //Tom Hanks’ connections & mutual connections
-
-`MATCH (tom:Person {name:"Tom Hanks"})`
-`MATCH (oth:Person)`
-`WHERE tom <> oth `
-`WITH tom, oth, shortestPath((tom)-[:ACTOR|DIRECTOR*]-(oth)) AS path`
-`WHERE length(path) > 0`
-`WITH tom, oth, length(path) AS hops,`
-`[x IN NODES(path) WHERE x <> tom AND x <> oth AND LABELS(x)=['Person'] |x.name] AS mutualConnections`
-`RETURN oth.name AS connection, hops/2 AS level, mutualConnections`
-`ORDER BY level ASC`
+```
+MATCH (tom:Person {name:"Tom Hanks"})
+MATCH (oth:Person)
+WHERE tom <> oth 
+WITH tom, oth, shortestPath((tom)-[:ACTOR|DIRECTOR*]-(oth)) AS path
+WHERE length(path) > 0
+WITH tom, oth, length(path) AS hops,
+[x IN NODES(path) WHERE x <> tom AND x <> oth AND LABELS(x)=['Person'] |x.name] AS mutualConnections
+RETURN oth.name AS connection, hops/2 AS level, mutualConnections
+ORDER BY level ASC
+```
