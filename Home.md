@@ -1,5 +1,5 @@
-# Welcome to the pinkprogramming wiki!
-## Below are queries on a sample IMDB Movie dataset that you will load and query to/from Neo4j.
+# Welcome to the Pink Programming x Neo4j wiki!
+## Below are queries on a sample IMDB Movie dataset that you will load and query to/from Neo4j
 
 ### Inspecting your data source csv
 //how many rows in all?
@@ -46,7 +46,7 @@
 `FOREACH (x IN split(row.actors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:ACTOR]->(n))`
 `FOREACH (x IN split(row.directors, ',') | MERGE (p:Person {name: trim(x)}) MERGE (p)-[:DIRECTOR]->(n))`
 
-//profile your graph
+### Profile your graph
 //check graph metadata
 
 `CALL db.schema.visualization()`
