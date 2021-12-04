@@ -1,29 +1,32 @@
 # Welcome to the pinkprogramming wiki!
 ## Below are queries on a sample IMDB Movie dataset that you will load and query to/from Neo4j.
 
-### //inspecting your data source csv
+### Inspecting your data source csv
 //how many rows in all?
 
-> LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
-> RETURN COUNT(row)
+`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+`RETURN COUNT(row)`
 
 //what does a row contain?
 
-> LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row
-> RETURN row
-> LIMIT 1
+`LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
+`RETURN row`
+`LIMIT 1`
 
 //any missing values?
 
 `LOAD CSV WITH HEADERS FROM 'https://raw.githubusercontent.com/priya-jacob/pinkprogramming/main/movies.csv' AS row`
-`WITH row 
-WHERE row.gross = "null"`
+`WITH row `
+`WHERE row.gross = "null"`
 `RETURN COUNT(row)`
 
+### Load data
 //lock & load - create constraints!
 
 `CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;`
+
 `CREATE CONSTRAINT c_movie_genre ON (g:Genre) ASSERT g.genre IS UNIQUE;`
+
 `CREATE CONSTRAINT c_person_name ON (p:Person) ASSERT p.name IS UNIQUE;`
 
 //lock & load - create nodes & relationships
@@ -47,18 +50,20 @@ WHERE row.gross = "null"`
 //check graph metadata
 
 `CALL db.schema.visualization()`
+
 `CALL apoc.meta.graph()`
 
 //check schema
 
 `CALL db.constraints()`
+
 `CALL db.indexes()`
 
 //check stats
 
 `CALL apoc.meta.stats()`
 
-//query your graph
+### Query your graph
 //fetch all Person nodes
 
 `MATCH (n:Person)`
