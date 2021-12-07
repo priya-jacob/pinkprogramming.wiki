@@ -180,8 +180,8 @@ LIMIT 5
 
 //who must Tom act with? (a recommendation!)
 ```
-MATCH (tom:Person {name: "Tom Hanks"})-[:ACTOR]->(m:Movie)<-[:ACTOR]-(coActors:Person)-[:ACTOR]->(m2:Movie)<-[:ACTOR]-(cocoActors:Person)
-WHERE NOT (tom)-[:ACTOR]->()<-[:ACTOR]-(cocoActors)
+MATCH (tom:Person {name: "Tom Hanks"})-[:ACTOR]->(m:Movie)<-[:ACTOR]-(coActors:Person)-[:ACTOR]->(oth:Movie)<-[:ACTOR]-(cocoActors:Person)
+WHERE NOT EXISTS {(tom)-[:ACTOR]->()<-[:ACTOR]-(cocoActors)}
 AND tom <> cocoActors
 RETURN cocoActors.name AS recommended, collect(DISTINCT coActors.name) AS coactors, COUNT(DISTINCT coActors.name) AS strength 
 ORDER BY strength DESC;
@@ -216,4 +216,11 @@ WITH tom, oth, length(path) AS hops,
 [x IN NODES(path) WHERE x <> tom AND x <> oth AND LABELS(x)=['Person'] |x.name] AS mutualConnections
 RETURN oth.name AS connection, hops/2 AS level, mutualConnections
 ORDER BY level ASC
+```
+
+//best years for movie-buffs?
+```
+MATCH (n:Movie)
+RETURN n.year AS year, COUNT(n) AS cnt, AVG(n.rating) AS avgRating, MAX(n.votes) AS maxVotes, COLLECT(n.title)[..5] AS sampleTitles
+ORDER BY cnt DESC
 ```
