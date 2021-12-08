@@ -29,6 +29,11 @@ RETURN COUNT(row)
 CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;
 CREATE CONSTRAINT c_movie_genre ON (g:Genre) ASSERT g.genre IS UNIQUE;
 CREATE CONSTRAINT c_person_name ON (p:Person) ASSERT p.name IS UNIQUE;
+
+//revised 4.4 syntax
+CREATE CONSTRAINT c_movie_title IF NOT EXISTS FOR (n:Movie) REQUIRE n.title IS UNIQUE;
+CREATE CONSTRAINT c_movie_title IF NOT EXISTS FOR (n:Movie) REQUIRE n.title IS UNIQUE;
+CREATE CONSTRAINT c_movie_genre IF NOT EXISTS FOR (n:Genre) REQUIRE n.genre IS UNIQUE;
 ```
 
 //lock & load - create nodes & relationships
