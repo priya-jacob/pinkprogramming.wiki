@@ -98,6 +98,12 @@ WHERE n.name = 'Tom Hanks'
 RETURN n
 ```
 
+//and one more with the new 4.4 cypher syntax!
+```
+MATCH (n:Person WHERE n.name = 'Tom Hanks')
+RETURN n
+```
+
 //try string conditional filtering
 ```
 MATCH (n:Movie)
