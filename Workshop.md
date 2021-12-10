@@ -235,3 +235,17 @@ MATCH (n:Movie)
 RETURN n.year AS year, COUNT(n) AS cnt, AVG(n.rating) AS avgRating, MAX(n.votes) AS maxVotes, COLLECT(n.title)[..5] AS sampleTitles
 ORDER BY cnt DESC
 ```
+
+//rule styling for neo4j bloom
+```
+MATCH (n:Movie)
+RETURN min(n.gross), avg(n.gross), max(n.gross), percentileCont(n.gross, 0.5), percentileDisc(n.gross, 0.5)
+
+MATCH (n:Movie)
+RETURN min(n.votes), avg(n.votes), max(n.votes), percentileCont(n.votes, 0.5), percentileDisc(n.votes, 0.5)
+
+MATCH (n:Movie)
+RETURN min(n.rating), avg(n.rating), max(n.rating), percentileCont(n.rating, 0.5), percentileDisc(n.rating, 0.5)
+```
+
+
