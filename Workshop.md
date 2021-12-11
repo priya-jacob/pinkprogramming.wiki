@@ -26,14 +26,15 @@ RETURN COUNT(row)
 ### Load data
 //lock & load - create constraints!
 ```
-CREATE CONSTRAINT c_movie_title ON (m:Movie) ASSERT m.title IS UNIQUE;
-CREATE CONSTRAINT c_movie_genre ON (g:Genre) ASSERT g.genre IS UNIQUE;
-CREATE CONSTRAINT c_person_name ON (p:Person) ASSERT p.name IS UNIQUE;
+//earlier than neo4j ver 4.4 syntax
+CREATE CONSTRAINT c_movie_title IF NOT EXISTS ON (m:Movie) ASSERT m.title IS UNIQUE;
+CREATE CONSTRAINT c_movie_genre IF NOT EXISTS ON (g:Genre) ASSERT g.genre IS UNIQUE;
+CREATE CONSTRAINT c_person_name IF NOT EXISTS ON (p:Person) ASSERT p.name IS UNIQUE;
 
-//revised 4.4 syntax
+//revised neo4j ver 4.4 syntax
 CREATE CONSTRAINT c_movie_title IF NOT EXISTS FOR (n:Movie) REQUIRE n.title IS UNIQUE;
-CREATE CONSTRAINT c_person_name IF NOT EXISTS FOR (n:Person) REQUIRE n.name IS UNIQUE;
 CREATE CONSTRAINT c_movie_genre IF NOT EXISTS FOR (n:Genre) REQUIRE n.genre IS UNIQUE;
+CREATE CONSTRAINT c_person_name IF NOT EXISTS FOR (n:Person) REQUIRE n.name IS UNIQUE;
 ```
 
 //lock & load - create nodes & relationships
@@ -55,19 +56,27 @@ FOREACH (x IN split(row.directors, ',') | MERGE (p:Person {name: trim(x)}) MERGE
 ```
 
 ### Profile your graph
-//check graph metadata
+//check graph model
 ```
 CALL db.schema.visualization()
+```
+
+//check graph model - alternative method
+```
 CALL apoc.meta.graph()
 ```
 
-//check schema
+//check schema - constraints
 ```
 CALL db.constraints()
+```
+
+//check schema - indexes
+```
 CALL db.indexes()
 ```
 
-//check stats
+//check graph data statistics
 ```
 CALL apoc.meta.stats()
 ```
@@ -98,7 +107,7 @@ WHERE n.name = 'Tom Hanks'
 RETURN n
 ```
 
-//and one more with the new 4.4 cypher syntax!
+//and one more with the new neo4j 4.4 cypher syntax!
 ```
 MATCH (n:Person WHERE n.name = 'Tom Hanks')
 RETURN n
@@ -200,8 +209,14 @@ ORDER BY strength DESC;
 
 //how to get to Keanu Reeves from Tom Hanks?
 ```
-MATCH path=shortestPath((a1:Person {name:'Tom Hanks'})-[:ACTOR|DIRECTOR*]-(a2:Person {name:'Keanu Reeves'}))
+MATCH path=shortestPath((:Person {name:'Tom Hanks'})-[:ACTOR|DIRECTOR*]-(:Person {name:'Keanu Reeves'}))
 RETURN path
+```
+
+//or from Brad Pitt to Clint Eastwood? - feel free to find connections between your favorite pair of actors!
+```
+MATCH p=shortestPath((:Person {name:'Brad Pitt'})-[:ACTOR|DIRECTOR*]-(:Person {name:'Clint Eastwood'}))
+RETURN p
 ```
 
 //Tom Hanks’ connections
@@ -236,7 +251,7 @@ RETURN n.year AS year, COUNT(n) AS cnt, AVG(n.rating) AS avgRating, MAX(n.votes)
 ORDER BY cnt DESC
 ```
 
-//rule styling for neo4j bloom
+//to aid with node rule styling for neo4j bloom
 ```
 MATCH (n:Movie)
 RETURN min(n.gross), avg(n.gross), max(n.gross), percentileCont(n.gross, 0.5), percentileDisc(n.gross, 0.5)
@@ -247,5 +262,3 @@ RETURN min(n.votes), avg(n.votes), max(n.votes), percentileCont(n.votes, 0.5), p
 MATCH (n:Movie)
 RETURN min(n.rating), avg(n.rating), max(n.rating), percentileCont(n.rating, 0.5), percentileDisc(n.rating, 0.5)
 ```
-
-
