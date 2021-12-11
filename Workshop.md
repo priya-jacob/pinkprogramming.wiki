@@ -1,5 +1,5 @@
 # Welcome to the Pink Programming x Neo4j wiki!
-## Below are queries on a sample IMDB Movie dataset that you will load and query to/from Neo4j
+## Below are queries on a sample IMDB Movie dataset that you will use to load and query data to/from Neo4j
 
 ### Inspecting your data source csv
 //how many rows in all?
