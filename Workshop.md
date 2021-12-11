@@ -248,7 +248,7 @@ ORDER BY level ASC
 ```
 MATCH (n:Movie)
 RETURN n.year AS year, COUNT(n) AS cnt, AVG(n.rating) AS avgRating, MAX(n.votes) AS maxVotes, COLLECT(n.title)[..5] AS sampleTitles
-ORDER BY cnt DESC
+ORDER BY cnt DESC, avgRating DESC
 ```
 
 //to aid with node rule styling for neo4j bloom
@@ -261,4 +261,25 @@ RETURN min(n.votes), avg(n.votes), max(n.votes), percentileCont(n.votes, 0.5), p
 
 MATCH (n:Movie)
 RETURN min(n.rating), avg(n.rating), max(n.rating), percentileCont(n.rating, 0.5), percentileDisc(n.rating, 0.5)
+```
+
+//if you wish to delete what we just loaded!
+```
+//delete relationships first followed by nodes!
+MATCH (:Person)-[r:ACTOR]->(:Movie)
+DELETE r;
+MATCH (:Person)-[r:DIRECTOR]->(:Movie)
+DELETE r;
+MATCH (:Movie)-[r:GENRE]->(:Genre)
+DELETE r;
+MATCH (n:Genre)
+DELETE n;
+MATCH (n:Person)
+DELETE n;
+MATCH (n:Movie)
+DELETE n;
+
+//or choose to delete everything in one go - use with caution - this will delete **everything** from your database!
+MATCH (n)
+DETACH DELETE n
 ```
